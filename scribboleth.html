@@ -3063,6 +3063,41 @@
                             performed = true;
                             scrollToCursor();
                             break;
+                        case '>': // Next blank line
+                        case '<': // Previous blank line
+                            const textBL = editorArea.value;
+                            const posBL = editorArea.selectionStart;
+                            const linesBL = textBL.split("\n");
+                            const curLineBL = textBL.slice(0, posBL).split("\n").length - 1;
+                            const lastLineBL = textBL.endsWith("\n") ? linesBL.length - 2 : linesBL.length - 1;
+                            let targetBL = -1;
+                            if (e.key === ">") {
+                                let left = mode_repeat;
+                                for (let i = curLineBL + 1; i <= lastLineBL && left > 0; i++) {
+                                    if (/^\s*$/.test(linesBL[i])) {
+                                        left--;
+                                        targetBL = i;
+                                    }
+                                }
+                            } else {
+                                let left = mode_repeat;
+                                for (let i = curLineBL - 1; i >= 0 && left > 0; i--) {
+                                    if (/^\s*$/.test(linesBL[i])) {
+                                        left--;
+                                        targetBL = i;
+                                    }
+                                }
+                            }
+                            if (targetBL !== -1) {
+                                let offsetBL = 0;
+                                for (let i = 0; i < targetBL; i++) {
+                                    offsetBL = textBL.indexOf("\n", offsetBL) + 1;
+                                }
+                                moveChar(offsetBL, false);
+                                performed = true;
+                                scrollToCursor();
+                            }
+                            break;
                         case 'M': // Bookmark current note and line
                             setMark(e, getCurrentLineNumber());
                             performed = true;
